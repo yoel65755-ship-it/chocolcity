@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chocol City - Delicias en Chocolate</title>
+    <style>
+        /* Estilos generales */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f9f5f0 0%, #f0e6d6 100%);
+            color: #5d4037;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header y navegación */
+        header {
+            background: linear-gradient(135deg, #5d4037 0%, #8d6e63 100%);
+            color: #fff;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ffd54f;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin: 0 15px;
+        }
+
+        nav ul li a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        nav ul li a:hover {
+            background-color: #ffd54f;
+            color: #5d4037;
+            transform: translateY(-2px);
+        }
+
+        /* Carrito de compras */
+        .cart-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            cursor: pointer;
+            font-size: 28px;
+            color: #ffd54f;
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+
+        .cart-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .cart-count {
+            background-color: #ff5722;
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            font-weight: bold;
+        }
+
+        .cart-container {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 380px;
+            height: 100vh;
+            background: linear-gradient(135deg, #fff 0%, #f9f5f0 100%);
+            box-shadow: -4px 0 15px rgba(0,0,0,0.2);
+            transition: right 0.4s ease;
+            z-index: 1000;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .cart-container.active {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #8d6e63;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #5d4037;
+            transition: transform 0.3s;
+        }
+
+        .close-cart:hover {
+            transform: scale(1.2);
+        }
+
+        .cart-items {
+            margin-bottom: 25px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e0d6cc;
+            transition: background-color 0.3s;
+        }
+
+        .cart-item:hover {
+            background-color: rgba(141, 110, 99, 0.05);
+            border-radius: 8px;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .cart-item-info {
+            flex-grow: 1;
+        }
+
+        .cart-item-name {
+            font-weight: bold;
+            color: #5d4037;
+        }
+
+        .cart-item-price {
+            color: #8d6e63;
+            font-weight: bold;
+        }
+
+        .remove-item {
+            background: none;
+            border: none;
+            color: #ff5722;
+            cursor: pointer;
+            font-size: 20px;
+            transition: transform 0.3s;
+        }
+
+        .remove-item:hover {
+            transform: scale(1.3);
+        }
+
+        .cart-total {
+            font-weight: bold;
+            font-size: 22px;
+            text-align: right;
+            margin: 25px 0;
+            color: #5d4037;
+            padding-top: 15px;
+            border-top: 2px dashed #8d6e63;
+        }
+
+        .cart-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .checkout-btn, .clear-cart-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .checkout-btn {
+            background: linear-gradient(135deg, #8d6e63 0%, #5d4037 100%);
+            color: white;
+            box-shadow: 0 4px 8px rgba(93, 64, 55, 0.3);
+        }
+
+        .checkout-btn:hover {
+            background: linear-gradient(135deg, #5d4037 0%, #8d6e63 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(93, 64, 55, 0.4);
+        }
+
+        .clear-cart-btn {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            color: #5d4037;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .clear-cart-btn:hover {
+            background: linear-gradient(135deg, #e0e0e0 0%, #d6d6d6 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Secciones */
+        section {
+            padding: 70px 0;
+            display: none;
+        }
+
+        section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #5d4037;
+            font-size: 36px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        h2:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #5d4037, #8d6e63, #ffd54f);
+            border-radius: 2px;
+        }
+
+        /* Imagen rotatoria */
+        .image-container {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .rotating-image {
+            width: 320px;
+            height: 320px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            animation: rotate 25s linear infinite;
+            border: 5px solid #ffd54f;
+        }
+
+        @keyframes rotate {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        /* Productos */
+        .products {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .product-card {
+            background: linear-gradient(135deg, #fff 0%, #f9f5f0 100%);
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            padding: 25px;
+            width: 280px;
+            text-align: center;
+            transition: all 0.4s;
+            border: 2px solid transparent;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            border-color: #ffd54f;
+        }
+
+        .product-card img {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            height: 180px;
+            object-fit: cover;
+            border: 2px solid #e0d6cc;
+        }
+
+        .price {
+            font-size: 22px;
+            font-weight: bold;
+            color: #8d6e63;
+            margin: 15px 0;
+            background-color: #ffd54f;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .add-to-cart {
+            background: linear-gradient(135deg, #8d6e63 0%, #5d4037 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            width: 100%;
+            font-size: 16px;
+            box-shadow: 0 4px 8px rgba(93, 64, 55, 0.3);
+        }
+
+        .add-to-cart:hover {
+            background: linear-gradient(135deg, #5d4037 0%, #8d6e63 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(93, 64, 55, 0.4);
+        }
+
+        /* Contacto */
+        .contact-info {
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #fff 0%, #f9f5f0 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .contact-info p {
+            margin: 15px 0;
+            font-size: 18px;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: rgba(255, 213, 79, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, #5d4037 0%, #8d6e63 100%);
+            color: #fff;
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 60px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            nav ul li {
+                margin: 8px 0;
+            }
+
+            .product-card {
+                width: 100%;
+                max-width: 280px;
+            }
+
+            .cart-container {
+                width: 320px;
+            }
+            
+            h2 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">Chocol City</div>
+            <nav>
+                <ul>
+                    <li><a href="#" data-section="inicio">Inicio</a></li>
+                    <li><a href="#" data-section="productos">Productos</a></li>
+                    <li><a href="#" data-section="historia">Historia</a></li>
+                    <li><a href="#" data-section="lugar">Lugar</a></li>
+                    <li><a href="#" data-section="contacto">Contacto</a></li>
+                </ul>
+            </nav>
+            <div class="cart-icon" id="cart-icon">
+                🛒
+                <span class="cart-count" id="cart-count">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Carrito de compras -->
+    <div class="cart-container" id="cart-container">
+        <div class="cart-header">
+            <h3>Tu Carrito de Chocolates</h3>
+            <button class="close-cart" id="close-cart">×</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- Los productos del carrito se agregarán aquí dinámicamente -->
+        </div>
+        <div class="cart-total" id="cart-total">Total: Bs. 0</div>
+        <div class="cart-actions">
+            <button class="checkout-btn" id="checkout-btn">Finalizar Compra</button>
+            <button class="clear-cart-btn" id="clear-cart-btn">Vaciar Carrito</button>
+        </div>
+    </div>
+
+    <main class="container">
+        <!-- Sección Inicio -->
+        <section id="inicio" class="active">
+            <h2>Bienvenidos a Chocol City</h2>
+            <div class="image-container">
+                <img src="https://images.unsplash.com/photo-1549007994-cb92caebd54b?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Nuestros chocolates" class="rotating-image">
+            </div>
+            <p style="text-align: center; max-width: 800px; margin: 0 auto 30px; font-size: 18px;">
+                Descubre el auténtico sabor del chocolate artesanal. En Chocol City combinamos tradición e innovación para crear experiencias únicas para tu paladar. Nuestros chocolates están hechos con los mejores granos de cacao boliviano.
+            </p>
+        </section>
+
+        <!-- Sección Productos -->
+        <section id="productos">
+            <h2>Nuestros Deliciosos Chocolates</h2>
+            <div class="products">
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1575377427642-087cf684f29d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Chocolate Oscuro">
+                    <h3>Chocolate Oscuro 70%</h3>
+                    <p>Intenso y aromático, con notas de cacao puro y un toque de vainilla.</p>
+                    <div class="price">Bs. 38</div>
+                    <button class="add-to-cart" data-id="1" data-name="Chocolate Oscuro 70%" data-price="38">Agregar al Carrito</button>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Chocolate con Leche">
+                    <h3>Chocolate con Leche</h3>
+                    <p>Suave y cremoso, perfecto para cualquier momento del día.</p>
+                    <div class="price">Bs. 35</div>
+                    <button class="add-to-cart" data-id="2" data-name="Chocolate con Leche" data-price="35">Agregar al Carrito</button>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1553452118-621e1f860f43?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Bombones Surtidos">
+                    <h3>Bombones Surtidos</h3>
+                    <p>Una exquisita selección de nuestros mejores rellenos y sabores.</p>
+                    <div class="price">Bs. 42</div>
+                    <button class="add-to-cart" data-id="3" data-name="Bombones Surtidos" data-price="42">Agregar al Carrito</button>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1603532648955-039310d9ed75?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Chocolate Blanco">
+                    <h3>Chocolate Blanco</h3>
+                    <p>Dulce y mantecoso, con delicadas notas de vainilla y leche.</p>
+                    <div class="price">Bs. 36</div>
+                    <button class="add-to-cart" data-id="4" data-name="Chocolate Blanco" data-price="36">Agregar al Carrito</button>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1599599810696-b8b9c7cf1b6b?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Chocolate con Almendras">
+                    <h3>Chocolate con Almendras</h3>
+                    <p>Delicioso chocolate negro con trozos crujientes de almendras tostadas.</p>
+                    <div class="price">Bs. 40</div>
+                    <button class="add-to-cart" data-id="5" data-name="Chocolate con Almendras" data-price="40">Agregar al Carrito</button>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1570829460005-c840387bb1ca?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Chocolate con Menta">
+                    <h3>Chocolate con Menta</h3>
+                    <p>Refrescante combinación de chocolate oscuro y esencia natural de menta.</p>
+                    <div class="price">Bs. 39</div>
+                    <button class="add-to-cart" data-id="6" data-name="Chocolate con Menta" data-price="39">Agregar al Carrito</button>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1621447504864-d8686e12698c?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Chocolate con Naranja">
+                    <h3>Chocolate con Naranja</h3>
+                    <p>Exótica mezcla de chocolate amargo con trozos de naranja confitada.</p>
+                    <div class="price">Bs. 41</div>
+                    <button class="add-to-cart" data-id="7" data-name="Chocolate con Naranja" data-price="41">Agregar al Carrito</button>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1548907042-86c8c94813b8?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Chocolate con Café">
+                    <h3>Chocolate con Café</h3>
+                    <p>Energizante combinación de granos de café arábica y chocolate premium.</p>
+                    <div class="price">Bs. 43</div>
+                    <button class="add-to-cart" data-id="8" data-name="Chocolate con Café" data-price="43">Agregar al Carrito</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Historia -->
+        <section id="historia">
+            <h2>Nuestra Historia</h2>
+            <div style="max-width: 800px; margin: 0 auto; background: linear-gradient(135deg, #fff 0%, #f9f5f0 100%); padding: 30px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">
+                <p style="margin-bottom: 20px; font-size: 18px;">Chocol City nació en 2010 con la pasión por crear chocolates artesanales de la más alta calidad. Nuestro fundador, Juan Sucre, aprendió el arte del chocolate en Europa y decidió traer ese conocimiento a Bolivia.</p>
+                <p style="margin-bottom: 20px; font-size: 18px;">Utilizamos granos de cacao boliviano de las regiones de Alto Beni y El Chapare, combinando técnicas tradicionales con procesos modernos para garantizar un producto excepcional.</p>
+                <p style="font-size: 18px;">Hoy, después de más de una década, seguimos comprometidos con nuestra misión: ofrecer chocolates que deleiten los sentidos y celebren la riqueza cacaotera de nuestro país.</p>
+            </div>
+        </section>
+
+        <!-- Sección Lugar -->
+        <section id="lugar">
+            <h2>Nuestro Local</h2>
+            <div style="text-align: center; max-width: 800px; margin: 0 auto;">
+                <p style="margin-bottom: 20px; font-size: 18px;">Visítanos en nuestro local en el Mercado Quior, donde podrás degustar y adquirir nuestros productos directamente.</p>
+                <p style="margin-bottom: 10px; font-size: 18px;"><strong>Dirección:</strong> Santa Cruz, Mercado Quior, Caseta 35-36</p>
+                <p style="margin-bottom: 30px; font-size: 18px;"><strong>Horario:</strong> Lunes a Sábado: 8:00 - 20:00 | Domingos: 9:00 - 15:00</p>
+                <div style="margin: 30px 0;">
+                    <img src="https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Nuestro local" style="width: 100%; max-width: 600px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.2);">
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Contacto -->
+        <section id="contacto">
+            <h2>Contacto</h2>
+            <div class="contact-info">
+                <p><strong>Dirección:</strong> Santa Cruz, Mercado Quior, Caseta 35-36</p>
+                <p><strong>Teléfono:</strong> 755 12 093</p>
+                <p><strong>Horario de atención:</strong> Lunes a Sábado: 8:00 - 20:00</p>
+                <p><strong>Email:</strong> info@chocolcity.com</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Chocol City - Todos los derechos reservados</p>
+            <p>Santa Cruz, Mercado Quior, Caseta 35-36 | Tel: 755 12 093</p>
+        </div>
+    </footer>
+
+    <script>
+        // Navegación entre secciones
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetSection = this.getAttribute('data-section');
+                
+                // Ocultar todas las secciones
+                document.querySelectorAll('section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Mostrar la sección seleccionada
+                document.getElementById(targetSection).classList.add('active');
+            });
+        });
+
+        // Funcionalidad del carrito
+        let cart = [];
+        const cartIcon = document.getElementById('cart-icon');
+        const cartContainer = document.getElementById('cart-container');
+        const closeCart = document.getElementById('close-cart');
+        const cartItems = document.getElementById('cart-items');
+        const cartCount = document.getElementById('cart-count');
+        const cartTotal = document.getElementById('cart-total');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const clearCartBtn = document.getElementById('clear-cart-btn');
+
+        // Abrir/cerrar carrito
+        cartIcon.addEventListener('click', () => {
+            cartContainer.classList.add('active');
+        });
+
+        closeCart.addEventListener('click', () => {
+            cartContainer.classList.remove('active');
+        });
+
+        // Agregar productos al carrito
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', () => {
+                const id = button.getAttribute('data-id');
+                const name = button.getAttribute('data-name');
+                const price = parseInt(button.getAttribute('data-price'));
+                
+                // Verificar si el producto ya está en el carrito
+                const existingItem = cart.find(item => item.id === id);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        id,
+                        name,
+                        price,
+                        quantity: 1
+                    });
+                }
+                
+                updateCart();
+                cartContainer.classList.add('active');
+                
+                // Efecto visual de confirmación
+                button.textContent = "¡Agregado!";
+                button.style.background = "linear-gradient(135deg, #4CAF50 0%, #45a049 100%)";
+                setTimeout(() => {
+                    button.textContent = "Agregar al Carrito";
+                    button.style.background = "linear-gradient(135deg, #8d6e63 0%, #5d4037 100%)";
+                }, 1500);
+            });
+        });
+
+        // Actualizar carrito
+        function updateCart() {
+            cartItems.innerHTML = '';
+            let total = 0;
+            let count = 0;
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; color: #8d6e63; font-style: italic;">Tu carrito está vacío</p>';
+            } else {
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    count += item.quantity;
+                    
+                    const cartItemElement = document.createElement('div');
+                    cartItemElement.classList.add('cart-item');
+                    cartItemElement.innerHTML = `
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">Bs. ${item.price} x ${item.quantity}</div>
+                        </div>
+                        <button class="remove-item" data-id="${item.id}">×</button>
+                    `;
+                    
+                    cartItems.appendChild(cartItemElement);
+                });
+            }
+            
+            cartTotal.textContent = `Total: Bs. ${total}`;
+            cartCount.textContent = count;
+            
+            // Agregar event listeners a los botones de eliminar
+            document.querySelectorAll('.remove-item').forEach(button => {
+                button.addEventListener('click', () => {
+                    const id = button.getAttribute('data-id');
+                    removeFromCart(id);
+                });
+            });
+        }
+
+        // Eliminar producto del carrito
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+        }
+
+        // Vaciar carrito
+        clearCartBtn.addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Tu carrito ya está vacío');
+                return;
+            }
+            
+            if (confirm('¿Estás seguro de que quieres vaciar tu carrito?')) {
+                cart = [];
+                updateCart();
+            }
+        });
+
+        // Finalizar compra
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Tu carrito está vacío. Agrega algunos chocolates deliciosos antes de finalizar tu compra.');
+                return;
+            }
+            
+            let message = "¡Gracias por tu compra!\n\nResumen de tu pedido:\n";
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                message += `- ${item.name} x${item.quantity}: Bs. ${itemTotal}\n`;
+            });
+            
+            message += `\nTotal: Bs. ${total}\n\nTe contactaremos pronto para coordinar la entrega.`;
+            
+            alert(message);
+            cart = [];
+            updateCart();
+            cartContainer.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
